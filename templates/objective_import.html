@@ -1,0 +1,97 @@
+{% extends "layout/basic.html" %}
+{% block content %}
+<div class="row">
+  <div class="medium-9 columns">
+    <div class="section">
+      <div class="section__header">
+        <h1 class="section__title">{{ _('导入客观题（AI 改编）') }}</h1>
+      </div>
+      <div class="section__body">
+        <form method="post" enctype="multipart/form-data" id="objective-import-form">
+          <div class="row">
+            <div class="medium-12 columns">
+              <p>
+                上传试卷文档（<b>.pdf / .md / .txt</b>），系统会把它存进你的
+                <a href="{{ url('home_files') }}" target="_blank">我的文件</a>，
+                再把文件链接交给 AI（{{ aiModel }}）去读取，并改编成 HydroOJ 客观题格式：
+                题面用 <code>{{ '{{' }} select(题号) {{ '}}' }}</code> 生成选项，
+                答案写进题目配置，导入后自动跳转到新题目的编辑页。
+              </p>
+              <p><input type="file" name="file" accept=".pdf,.md,.markdown,.txt"></p>
+            </div>
+          </div>
+          <div class="row">
+            {{ form.form_checkbox({
+              label:'直读原文件',
+              columns:12,
+              name:'useUrl',
+              value:false,
+              placeholder:'先把文件传到「我的文件」，再把链接交给 AI 自己去读（只有 DeepSeek 登录在线时才有效，通义千问读不了链接会卡住）。默认走本地抽文本，文字版 PDF 效果一样；扫描件才需要打开这个开关'
+            }) }}
+          </div>
+          <div class="row">
+            {{ form.form_text({
+              label:'题目集标题',
+              columns:6,
+              name:'title',
+              row:false,
+              help_text:'留空则用 AI 从文档里推断的标题'
+            }) }}
+            {{ form.form_checkbox({
+              label:'Hidden',
+              columns:6,
+              name:'hidden',
+              value:true,
+              placeholder:'导入后先隐藏，检查无误再在题目设置里公开'
+            }) }}
+          </div>
+          <div class="row"><div class="columns">
+            <input type="submit" id="objective-import-submit" class="rounded primary button" value="{{ _('Upload') }}">
+            <span id="objective-import-tip" style="margin-left:12px; color:#888; display:none;">
+              正在解析文档并调用 AI 改编，通常需要 20~90 秒，请勿刷新或关闭页面…
+            </span>
+          </div></div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="medium-3 columns">
+    <div class="section side">
+      <div class="section__body typo">
+        <h2>转换规则</h2>
+        <ul>
+          <li>题号从 1 连续编号，保持与原文一致</li>
+          <li>题干后紧跟 <code>{{ '{{' }} select(题号) {{ '}}' }}</code></li>
+          <li>选项去掉 <code>A.</code> <code>B.</code> 前缀，每行一个 <code>- </code></li>
+          <li>判断题选项固定为「正确 / 错误」，答案写 <code>A</code>/<code>B</code></li>
+          <li>填空题用 <code>{{ '{{' }} input(题号) {{ '}}' }}</code></li>
+          <li>代码块统一 <code>```cpplline-numbers</code>，保留行号</li>
+          <li>公式统一 <code>$...$</code> / <code>$$...$$</code></li>
+        </ul>
+        <h2>注意</h2>
+        <ul>
+          <li>「直读原文件」走的是公网链接，服务器还只有内网地址时 AI 读不到，会提示后自动回退</li>
+          <li>配好公网域名/IP 后，请在系统设置「客观题导入 → 站点对外地址」里填上</li>
+          <li>导入用的文件会留在「我的文件」里，不需要了可自行删除</li>
+          <li>AI 可能看错，导入后请对着原卷核对一遍再公开</li>
+          <li>原文超过 {{ maxChars }} 字会被截断，建议先拆卷</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function () {
+    var form = document.getElementById('objective-import-form');
+    if (!form) return;
+    form.addEventListener('submit', function () {
+      var btn = document.getElementById('objective-import-submit');
+      var tip = document.getElementById('objective-import-tip');
+      if (btn) { btn.disabled = true; btn.value = '转换中…'; }
+      if (tip) tip.style.display = 'inline';
+    });
+  })();
+</script>
+{% endblock %}

@@ -1,0 +1,18 @@
+{
+  "name": "objective-import",
+  "version": "0.9.0",
+  "description": "客观题导入：上传 PDF/Markdown 试卷，先把原文件存进「我的文件」，再由 AI 改编成 HydroOJ 客观题（{{ select(N) }} 题面 + objective 答案配置）并自动建题。AI 渠道固定为 DeepSeek 官方，Key 在「AI助手设置」里填，不需要选模型",
+  "main": "index.ts",
+  "author": "hydro二开",
+  "license": "AGPL-3.0",
+  "keywords": [
+    "hydrooj",
+    "addon",
+    "objective",
+    "import",
+    "ai"
+  ],
+  "engines": {
+    "hydrooj": ">=5.0.0"
+  }
+}
